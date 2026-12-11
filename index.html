@@ -293,6 +293,7 @@ textarea { min-height: 128px; resize: vertical; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--lime); outline-offset: 0; border-color: var(--accent); }
 .btn-forest { background: var(--forest); color: var(--on-forest); justify-self: start; border: 0; }
 .form-note { font-size: 0.88rem; color: var(--muted); }
+#contactForm button[disabled] { opacity: .6; cursor: progress; }
 .form-done { color: var(--accent); font-weight: 600; }
 
 /* Footer */
@@ -874,6 +875,7 @@ a.li:hover { color: var(--wine); }
         </div>
       </div>
       <form id="contactForm" novalidate>
+        <input id="f-hp" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <div class="row">
           <label for="f-name">Name<input id="f-name" name="name" autocomplete="name" required></label>
           <label for="f-org">Company<input id="f-org" name="org" autocomplete="organization"></label>
@@ -946,22 +948,43 @@ a.li:hover { color: var(--wine); }
     });
   });
 
-  /* Contact form */
+  /* Contact form: sends to brett@parkequityusa.com via FormSubmit */
   var form = document.getElementById('contactForm');
   var note = document.getElementById('formNote');
+  var btn = form.querySelector('button[type="submit"]');
+  var sending = false;
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var name = document.getElementById('f-name').value.trim();
-    var email = document.getElementById('f-email').value.trim();
-    var msg = document.getElementById('f-msg').value.trim();
-    if (!name || !msg || email.indexOf('@') < 1) {
+    if (sending) return;
+    var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    var name = val('f-name'), email = val('f-email'), msg = val('f-msg');
+    if (!name || !msg || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       note.className = 'form-note';
       note.textContent = 'Please add your name, a valid email and a short message.';
       return;
     }
-    note.className = 'form-note form-done';
-    note.textContent = 'Thank you, ' + name.split(' ')[0] + '. Online submissions open when the site launches.';
-    form.reset();
+    var topic = val('f-topic') || 'General';
+    sending = true; btn.disabled = true;
+    note.className = 'form-note';
+    note.textContent = 'Sending...';
+    fetch('https://formsubmit.co/ajax/brett@parkequityusa.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        Name: name, Company: val('f-org'), email: email, Topic: topic, Message: msg,
+        _subject: 'Park Equity website inquiry: ' + topic,
+        _replyto: email, _template: 'table', _captcha: 'false',
+        _honey: val('f-hp')
+      })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (String(d.success) !== 'true') throw new Error(d.message || 'failed');
+      note.className = 'form-note form-done';
+      note.textContent = 'Thank you, ' + name.split(' ')[0] + '. Your message has been sent and we will be in touch shortly.';
+      form.reset();
+    }).catch(function () {
+      note.className = 'form-note';
+      note.textContent = 'Sorry, your message could not be sent. Please email brett@parkequityusa.com directly.';
+    }).then(function () { sending = false; btn.disabled = false; });
   });
 
   document.getElementById('yr').textContent = new Date().getFullYear();
