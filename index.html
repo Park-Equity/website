@@ -191,7 +191,7 @@ section { padding-block: clamp(72px, 10vw, 136px); }
 
 /* Quote */
 .quote { background: var(--forest); color: var(--on-forest); text-align: left; }
-.quote-inner { display: grid; grid-template-columns: auto 1fr; gap: clamp(24px, 4vw, 56px); align-items: start; }
+.quote-inner { display: grid; grid-template-columns: 1fr; gap: clamp(24px, 4vw, 56px); align-items: start; }
 .quote-inner > * { min-width: 0; }
 .quote .mark { font-family: var(--font-display); font-size: clamp(5rem, 11vw, 9rem); line-height: 0.8; color: var(--lime); font-weight: 600; }
 .quote blockquote { margin: 0; font-family: var(--font-display); font-weight: 300; font-size: clamp(2rem, 4.6vw, 3.8rem); line-height: 1.12; letter-spacing: -0.02em; }
@@ -647,9 +647,8 @@ a.li:hover { color: var(--wine); }
 
   <section class="quote" aria-label="Founder's principle">
     <div class="wrap quote-inner">
-      <div class="mark" aria-hidden="true">“</div>
       <div>
-        <blockquote>Making the world better than I found it.”</blockquote>
+        <blockquote>“Making the world better than I found it.”</blockquote>
         <cite><b>Brett Harwood</b>, Founder, Principal and Philanthropist. His life's mission is to leave the world better than we found it.</cite>
       </div>
     </div>
